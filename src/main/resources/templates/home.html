@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ToDo App</title>
+</head>
+<body>
+
+    <div id="back" style="
+    position: absolute;
+    display: none;
+    width: 100vw;
+    height: 9vh;
+    opacity: 0;
+    margin: -8px;
+    z-index: 1;
+    "></div>
+
+    <div id="createButton">Create</div>
+
+    <div class="task-container" id="task-cont">
+        <div class="task-inputs-container">
+            <input type="text" id="taskTitle" placeholder="Enter a new task" required>
+            <input type="text" id="taskDescription" placeholder="Enter description about task" required>
+            <input type="date" id="taskDueDate" required>
+            
+            <div class="checkbox-container">
+                <label for="complete">Is task completed:</label>
+                <input type="checkbox" id="complete" required>
+            </div>
+        </div>
+        
+        <div class="task-button" onclick="addTask()">Add task</div>
+
+        <label id="task-error-message"></label>
+    </div>
+
+    <div style="
+    justify-content: center; 
+    align-items: center; 
+    display: flex; 
+    width: 100%; 
+    height: 10vh; 
+    flex-direction: column;
+    ">
+        <div class="task-line"></div>
+        <div class="task-bar">
+            <!-- <div class="task" id="t16">
+                <div class="task-title">Доделать сайт</div>
+                <div class="task-description">Lorem ipsum dolor sit amet consectetur, adipisicing elit. Aliquid necessitatibus beatae soluta quo laborum debitis ipsam? Perferendis excepturi vero porro. Optio soluta provident explicabo consequuntur perferendis amet repellendus consectetur vel assumenda illum cum, reprehenderit, quasi ipsa nobis eos neque qui aperiam aliquam officiis exercitationem id! Consequatur blanditiis quasi eligendi voluptate quibusdam? Cum alias sed aut ipsum nisi sit obcaecati nulla laboriosam perferendis tempora quaerat officiis voluptatem, in eius, ex saepe commodi. Quam, ab tenetur repudiandae sapiente cum explicabo sint mollitia. Quasi, doloribus similique tempore iusto odit laborum provident odio ad tempora quisquam, quam corrupti fugiat quod totam repellat labore dolorem.</div>
+                <div class="task-dueDate">2025-12-10</div>
+                <div class="task-completed" style="color: rgb(200, 50, 50);">Not done</div>
+                <div class="task-delete">
+                    <img src="https://icons.veryicon.com/png/o/miscellaneous/flat-wireframe-library/trash-bin-3.png">
+                </div>
+            </div> -->
+        </div>
+    </div>
+    
+    <div style="
+    display: flex; 
+    flex-direction: row;
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    align-items: center;
+    gap: 10px;
+    ">
+        <span id="usernameSpan" onclick="account()"></span>
+        <div id="log-button" onclick="logButton()">Signin or signup</div>
+    </div>
+
+    <div class="account-container">
+        <div class="acc-username"></div>
+        <div class="acc-button">Log out</div>
+    </div>
+    
+    <div class="auth-container">
+        <div class="input-container">
+            <input type="text" id="username" placeholder="Username" required>
+            <input type="password" id="password" placeholder="Password" required>
+        </div>
+        <div class="buttons-container">
+            <div class="button-div" style="cursor: pointer;" id="log">Login</div>
+            <div class="button-div" id="reg" style="cursor: pointer;">Register</div>
+        </div>
+
+        <label id="error-message"></label>
+    </div>
+
+    <script>
+        let isLogged = false;
+        let globalUsername = "";
+
+        function logButton() {
+            const authContainer = document.querySelector('.auth-container');
+            document.getElementById("error-message").style.display = "none";
+            if (authContainer.style.display === "none" || authContainer.style.display === "") {
+                authContainer.style.display = "flex";
+                addBlur("task-line", 4, 1);
+                addBlur("task-cont", 4);
+                addBlur("log-button", 4);
+                addBlur("createButton", 4);
+                addBlur("usernameSpan", 4);
+                for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                    addBlur(document.getElementsByClassName("task")[i].className, 4, 1);
+                }
+                document.getElementById("back").style.display = "block";
+
+                document.addEventListener("keydown", function(event) {
+                    if (event.key === "Escape") {
+                        removeBlur("task-line", 1);
+                        removeBlur("task-cont");
+                        removeBlur("log-button");
+                        removeBlur("createButton");
+                        removeBlur("usernameSpan");
+                        for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                            removeBlur(document.getElementsByClassName("task")[i].className, 1);
+                        }
+                        document.getElementById("back").style.display = "none";
+                        authContainer.style.display = "none";
+                    }
+                });
+            } else {
+                removeBlur("task-line", 1);
+                removeBlur("task-cont");
+                removeBlur("log-button");
+                removeBlur("createButton");
+                removeBlur("usernameSpan");
+                for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                    removeBlur(document.getElementsByClassName("task")[i].className, 1);
+                }
+                document.getElementById("back").style.display = "none";
+                authContainer.style.display = "none";
+            }
+        }
+        
+        document.getElementById('log').addEventListener('click', function() {
+            removeBlur("task-line", 1);
+            removeBlur("task-cont");
+            removeBlur("log-button");
+            removeBlur("createButton");
+            removeBlur("usernameSpan");
+            for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                removeBlur(document.getElementsByClassName("task")[i].className, 1);
+            }
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            if (!username || !password) {
+                document.getElementById("error-message").style.color = "rgb(255, 38, 38)";
+                document.getElementById("error-message").textContent = "Username and password cannot be empty.";
+                document.getElementById("error-message").style.display = "block";
+                return;
+            }
+
+            const formData = new URLSearchParams();
+            formData.append("username", username);
+            formData.append("password", password);
+            
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+            
+            if (document.getElementById("error-message").style.display === "block") {
+                document.getElementById("error-message").style.display = "none";
+            }
+
+            fetch('/log', {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded"
+                },
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("error-message").style.color = "rgb(255, 38, 38)";
+                document.getElementById("error-message").style.display = "none";
+                if (data.status === "ok") {
+                    isLogged = true;
+                    globalUsername = username
+                    document.getElementById("usernameSpan").textContent = username;
+                    document.getElementById("usernameSpan").style.display = "block";
+                    document.getElementById("error-message").style.color = "rgb(38, 255, 38)";
+                    document.getElementById("error-message").textContent = "Log in successfully!";
+                    document.getElementById("error-message").style.display = "block";
+
+                    fetch('/all/profile', {
+                        method: "POST",
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (document.getElementsByClassName("task")[0]) {
+                            for (let j = document.getElementsByClassName("task").length - 1; j >= 0; j--) {
+                                document.getElementsByClassName("task")[j].remove();
+                            }
+                        }
+
+                        for (let i = 0; i < data.length; i++) {
+                            const task = document.createElement("div");
+                            const taskTitle = document.createElement("div");
+                            const taskDescription = document.createElement("div");
+                            const taskDueDate = document.createElement("div");
+                            const taskCompleted = document.createElement("div");
+                            const taskDelete = document.createElement("div");
+                            
+                            task.className = "task";
+                            taskTitle.className = "task-title";
+                            taskDescription.className = "task-description";
+                            taskDueDate.className = "task-dueDate";
+                            taskCompleted.className = "task-completed";
+                            taskDelete.className = "task-delete";
+
+                            document.body.appendChild(task);
+                            document.getElementsByClassName("task-bar")[0].appendChild(task);
+
+                            document.body.appendChild(taskTitle);
+                            document.body.appendChild(taskDescription);
+                            document.body.appendChild(taskDueDate);
+                            document.body.appendChild(taskCompleted);
+                            document.body.appendChild(taskDelete);
+
+                            task.appendChild(taskTitle);
+                            task.appendChild(taskDescription);
+                            task.appendChild(taskDueDate);
+                            task.appendChild(taskCompleted);
+                            task.appendChild(taskDelete);
+
+                            taskTitle.textContent = data[i].title;
+                            taskDescription.textContent = data[i].description;
+                            taskDueDate.textContent = data[i].dueDate;
+                            taskCompleted.textContent = data[i].completed == 1 ? "Done" : "Not done";
+                            taskCompleted.style.color = data[i].completed == 1 ? "rgb(50, 200, 50)" : "rgb(200, 50, 50)";
+
+                            task.id = "t" + data[i].id;
+                            task.onclick = function() { editTask(this); };
+
+                            img = document.createElement("img");
+                            img.src = "https://icons.veryicon.com/png/o/miscellaneous/flat-wireframe-library/trash-bin-3.png";
+                            taskDelete.appendChild(img);
+                            
+                            taskDelete.onclick = function(event) {
+                                event.stopPropagation();
+                                deleteTask(task);
+                            };
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                    });
+                } else if (data.status === "BadCredentialsException") {
+                    document.getElementById("error-message").textContent = "Incorrect username or password!";
+                    document.getElementById("error-message").style.display = "block";
+                } else {
+                    console.log(data.status);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+        
+        document.getElementById('reg').addEventListener('click', function() {
+            removeBlur("task-line", 1);
+            removeBlur("task-cont");
+            removeBlur("log-button");
+            removeBlur("createButton");
+            removeBlur("usernameSpan");
+            for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                removeBlur(document.getElementsByClassName("task")[i].className, 1);
+            }
+
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+
+            if (!username || !password) {
+                document.getElementById("error-message").style.color = "rgb(255, 38, 38)";
+                document.getElementById("error-message").textContent = "Username and password cannot be empty.";
+                document.getElementById("error-message").style.display = "block";
+                return;
+            }
+            
+            const formData = {
+                username: username,
+                password: password
+            };
+
+            document.getElementById("username").value = "";
+            document.getElementById("password").value = "";
+            
+            fetch('/reg', {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("error-message").style.color = "rgb(255, 38, 38)";
+                document.getElementById("error-message").style.display = "none";
+                if (data.status == "Created") {
+                    document.getElementById("error-message").style.color = "rgb(38, 255, 38)";
+                    document.getElementById("error-message").textContent = "Account created successfully!";
+                    document.getElementById("error-message").style.display = "block";
+                } else if (data.status == "Not Acceptable") {
+                    document.getElementById("error-message").textContent = "This username is already exists!";
+                    document.getElementById("error-message").style.display = "block";
+                } else {
+                    console.log(data.status);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+
+        document.getElementsByClassName('acc-button')[0].addEventListener('click', function() {
+            fetch("/logt", { 
+                method: "POST",
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === "ok") {
+                    isLogged = false;
+                    document.getElementById("usernameSpan").textContent = "";
+                    document.getElementById("usernameSpan").style.display = "none";
+                    document.getElementsByClassName("account-container")[0].style.display = "none";
+                    if (document.getElementsByClassName("task")[0]) {
+                        for (let j = document.getElementsByClassName("task").length - 1; j >= 0; j--) {
+                            document.getElementsByClassName("task")[j].remove();
+                        }
+                    }
+                    removeBlur("task-line", 1);
+                    removeBlur("task-cont");
+                    removeBlur("log-button");
+                    removeBlur("createButton");
+                    removeBlur("usernameSpan");
+                    for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                        removeBlur(document.getElementsByClassName("task")[i].className, 1);
+                    }
+                    document.getElementById("back").style.display = "none";
+                    document.querySelector('.account-container').style.display = "none";
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+            });
+        });
+
+        function account() {
+            document.querySelector(".acc-username").textContent = globalUsername;
+
+            const accContainer = document.querySelector('.account-container');
+            if (accContainer.style.display === "none" || accContainer.style.display === "") {
+                accContainer.style.display = "flex";
+                addBlur("task-line", 4, 1);
+                addBlur("task-cont", 4);
+                addBlur("log-button", 4);
+                addBlur("createButton", 4);
+                addBlur("usernameSpan", 4);
+                document.getElementById("back").style.display = "block";
+                for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                    addBlur(document.getElementsByClassName("task")[i].className, 4, 1);
+                }
+
+                document.addEventListener("keydown", function(event) {
+                    if (event.key === "Escape") {
+                        removeBlur("task-line", 1);
+                        removeBlur("task-cont");
+                        removeBlur("log-button");
+                        removeBlur("createButton");
+                        removeBlur("usernameSpan");
+                        for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                            removeBlur(document.getElementsByClassName("task")[i].className, 1);
+                        }
+                        document.getElementById("back").style.display = "none";
+                        accContainer.style.display = "none";
+                    }
+                });
+            } else {
+                removeBlur("task-line", 1);
+                removeBlur("task-cont");
+                removeBlur("log-button");
+                removeBlur("createButton");
+                removeBlur("usernameSpan");
+                for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                    removeBlur(document.getElementsByClassName("task")[i].className, 1);
+                }
+                document.getElementById("back").style.display = "none";
+                accContainer.style.display = "none";
+            }
+        }
+        
+        document.getElementById("createButton").addEventListener("click", function() {
+            document.getElementById("task-error-message").style.display = "none";
+            
+            const taskCont = document.getElementById("task-cont");
+
+            taskCont.getElementsByClassName("task-button")[0].textContent = "Add task";
+            taskCont.getElementsByClassName("task-button")[0].onclick = function() { addTask(); };
+
+            taskCont.getElementsByClassName("task-inputs-container")[0].getElementsByTagName("input")[0].value = "";
+            taskCont.getElementsByClassName("task-inputs-container")[0].getElementsByTagName("input")[1].value = "";
+            taskCont.getElementsByClassName("task-inputs-container")[0].getElementsByTagName("input")[2].value = "";
+            taskCont.getElementsByClassName("checkbox-container")[0].getElementsByTagName("input")[0].checked = false;
+
+            if (taskCont.style.display === "none" || taskCont.style.display === "") {
+                taskCont.style.display = "flex";
+                addBlur("task-line", 4, 1);
+                addBlur("log-button", 4);
+                addBlur("createButton", 4);
+                addBlur("usernameSpan", 4);
+                document.getElementById("back").style.display = "block";
+                for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                    addBlur(document.getElementsByClassName("task")[i].className, 4, 1);
+                }
+
+                document.addEventListener("keydown", function(event) {
+                    if (event.key === "Escape") {
+                        removeBlur("task-line", 1);
+                        removeBlur("log-button");
+                        removeBlur("createButton");
+                        removeBlur("usernameSpan");
+                        for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                            removeBlur(document.getElementsByClassName("task")[i].className, 1);
+                        }
+                        document.getElementById("back").style.display = "none";
+                        taskCont.style.display = "none";
+                    }
+                });
+            } else {
+                removeBlur("task-line", 1);
+                removeBlur("log-button");
+                removeBlur("createButton");
+                removeBlur("usernameSpan");
+                for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                    removeBlur(document.getElementsByClassName("task")[i].className, 1);
+                }
+                document.getElementById("back").style.display = "none";
+                taskCont.style.display = "none";
+            }
+        });
+
+        function addTask() {
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+            const dueDate = document.getElementById('taskDueDate').value;
+            const completed = document.getElementById('complete').checked;
+
+            if (!title || !description || !dueDate) {
+                document.getElementById("task-error-message").textContent = "All fields must be filled out";
+                document.getElementById("task-error-message").style.display = "block";
+                return;
+            }
+
+            if (!isLogged) {
+                document.getElementById("task-error-message").textContent = "You must be logged in to add tasks";
+                document.getElementById("task-error-message").style.display = "block";
+                return;
+            }
+
+            document.getElementById("back").style.display = "none";
+            document.getElementById("task-cont").style.display = "none";
+            removeBlur("task-line", 1);
+            removeBlur("log-button");
+            removeBlur("createButton");
+            removeBlur("usernameSpan");
+            for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                removeBlur(document.getElementsByClassName("task")[i].className, 1);
+            }
+        
+            const task = {
+                title: title,
+                description: description,
+                dueDate: dueDate,
+                completed: completed
+            };
+        
+            fetch('/tasks', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(task),
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("task-error-message").style.display = "none";
+
+                const task = document.createElement("div");
+                const taskTitle = document.createElement("div");
+                const taskDescription = document.createElement("div");
+                const taskDueDate = document.createElement("div");
+                const taskCompleted = document.createElement("div");
+                const taskDelete = document.createElement("div");
+
+                task.className = "task";
+                taskTitle.className = "task-title";
+                taskDescription.className = "task-description";
+                taskDueDate.className = "task-dueDate";
+                taskCompleted.className = "task-completed";
+                taskDelete.className = "task-delete";
+
+                document.body.appendChild(task);
+                document.getElementsByClassName("task-bar")[0].appendChild(task);
+
+                document.body.appendChild(taskTitle);
+                document.body.appendChild(taskDescription);
+                document.body.appendChild(taskDueDate);
+                document.body.appendChild(taskCompleted);
+                document.body.appendChild(taskDelete);
+
+                task.appendChild(taskTitle);
+                task.appendChild(taskDescription);
+                task.appendChild(taskDueDate);
+                task.appendChild(taskCompleted);
+                task.appendChild(taskDelete);
+
+                taskTitle.textContent = title;
+                taskDescription.textContent = description;
+                taskDueDate.textContent = dueDate;
+                taskCompleted.textContent = completed ? "Done" : "Not done";
+                taskCompleted.style.color = completed ? "rgb(50, 200, 50)" : "rgb(200, 50, 50)";
+                
+                task.id = "t" + data.id;
+                task.onclick = function() { editTask(this); };
+
+                img = document.createElement("img");
+                img.src = "https://icons.veryicon.com/png/o/miscellaneous/flat-wireframe-library/trash-bin-3.png";
+                taskDelete.appendChild(img);
+                
+                taskDelete.onclick = function(event) {
+                    event.stopPropagation();
+                    deleteTask(task);
+                };
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+            });
+        }
+
+        function saveTaskEdit(tsk) {
+            const title = document.getElementById('taskTitle').value;
+            const description = document.getElementById('taskDescription').value;
+            const dueDate = document.getElementById('taskDueDate').value;
+            const completed = document.getElementById('complete').checked;
+            const taskId = tsk.id.substring(1);
+
+            if (!title || !description || !dueDate) {
+                document.getElementById("task-error-message").textContent = "All fields must be filled out";
+                document.getElementById("task-error-message").style.display = "block";
+                return;
+            }
+
+            if (!isLogged) {
+                document.getElementById("task-error-message").textContent = "You must be logged in to add tasks";
+                document.getElementById("task-error-message").style.display = "block";
+                return;
+            }
+
+            document.getElementById("back").style.display = "none";
+            document.getElementById("task-cont").style.display = "none";
+            removeBlur("task-line", 1);
+            removeBlur("log-button");
+            removeBlur("createButton");
+            removeBlur("usernameSpan");
+            for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                removeBlur(document.getElementsByClassName("task")[i].className, 1);
+            }
+        
+            const task = {
+                title: title,
+                description: description,
+                dueDate: dueDate,
+                completed: completed,
+                id: taskId
+            };
+        
+            fetch('/tasks/edit', {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(task),
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById("task-error-message").style.display = "none";
+
+                const task = document.getElementById("t" + taskId);
+                const taskTitle = task.getElementsByClassName("task-title")[0];
+                const taskDescription = task.getElementsByClassName("task-description")[0];
+                const taskDueDate = task.getElementsByClassName("task-dueDate")[0];
+                const taskCompleted = task.getElementsByClassName("task-completed")[0];
+
+                taskTitle.textContent = title;
+                taskDescription.textContent = description;
+                taskDueDate.textContent = dueDate;
+                taskCompleted.textContent = completed ? "Done" : "Not done";
+                taskCompleted.style.color = completed ? "rgb(50, 200, 50)" : "rgb(200, 50, 50)";
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+            })
+        }
+
+        function showTask() {
+            document.getElementsByClassName("task")[0].style.height = "100px";
+            document.getElementsByClassName("description")[0].style.display = "block";
+            document.getElementsByClassName("description")[0].style.fontSize = "10px";
+        }
+
+        function editTask(task) {
+            document.getElementById("task-error-message").style.display = "none";
+            
+            document.getElementById("taskTitle").value = task.getElementsByClassName("task-title")[0].textContent;
+            document.getElementById("taskDescription").value = task.getElementsByClassName("task-description")[0].textContent;
+            document.getElementById("taskDueDate").value = task.getElementsByClassName("task-dueDate")[0].textContent;
+            document.getElementById("complete").checked = task.getElementsByClassName("task-completed")[0].textContent === "Done" ? true : false;
+
+            const taskCont = document.getElementById("task-cont");
+
+            taskCont.getElementsByClassName("task-button")[0].textContent = "Edit task";
+            taskCont.getElementsByClassName("task-button")[0].onclick = function() { saveTaskEdit(task); };
+
+            if (taskCont.style.display === "none" || taskCont.style.display === "") {
+                taskCont.style.display = "flex";
+                addBlur("task-line", 4, 1);
+                addBlur("log-button", 4);
+                addBlur("createButton", 4);
+                addBlur("usernameSpan", 4);
+                document.getElementById("back").style.display = "block";
+                for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                    addBlur(document.getElementsByClassName("task")[i].className, 4, 1);
+                }
+
+                document.addEventListener("keydown", function(event) {
+                    if (event.key === "Escape") {
+                        removeBlur("task-line", 1);
+                        removeBlur("log-button");
+                        removeBlur("createButton");
+                        removeBlur("usernameSpan");
+                        for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                            removeBlur(document.getElementsByClassName("task")[i].className, 1);
+                        }
+                        document.getElementById("back").style.display = "none";
+                        taskCont.style.display = "none";
+                    }
+                });
+            } else {
+                removeBlur("task-line", 1);
+                removeBlur("log-button");
+                removeBlur("createButton");
+                removeBlur("usernameSpan");
+                for (let i = 0; i < document.getElementsByClassName("task").length; i++) {
+                    removeBlur(document.getElementsByClassName("task")[i].className, 1);
+                }
+                document.getElementById("back").style.display = "none";
+                taskCont.style.display = "none";
+            }
+        }
+
+        function deleteTask(task) {
+            fetch('/tasks/delete', {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    id: task.id.substring(1)
+                }),
+            }).then(() => {
+                task.remove();
+            })
+            .catch((error) => {
+                console.error('Error:', error);
+            })
+        }
+
+        function addBlur(id, blurQuantity, className = null) {
+            if (className != null) {
+                document.getElementsByClassName(id)[0].style.filter = "blur(" + blurQuantity + "px)";
+                return
+            }
+            document.getElementById(id).style.filter = "blur(" + blurQuantity + "px)";
+        }
+
+        function removeBlur(id, className = null) {
+            if (className != null) {
+                document.getElementsByClassName(id)[0].style.filter = "blur(0px)";
+                return
+            }
+            document.getElementById(id).style.filter = "blur(0px)";
+        }
+    </script>
+
+
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        background-color: rgb(255, 255, 255);
+    }
+    input {
+        border-radius: 10px;
+        padding: 8px;
+        width: 300px;
+        outline: none;
+        border: 1px solid rgb(204, 204, 204);
+    }
+
+    .button-div {
+        justify-content: center;
+        align-items: center;
+        font-size: 40px;
+        color: rgb(0, 0, 0);
+        display: flex;
+        background-color: rgb(232, 232, 232);
+        border-radius: 15px;
+        padding: 5px;
+        font-size: 90%;
+        width: 100px;
+        height: 20px;
+        transition: 0.5s ease;
+
+        z-index: 2;
+    }
+    .button-div:hover {
+        background-color: rgb(218, 218, 218);
+        transform: scale(1.02);
+    }
+
+    .buttons-container {
+        display: flex;
+        gap: 5px;
+        width: 220px;
+
+        z-index: 2;
+    }
+
+    .input-container {
+        gap: 10px;
+        display: flex;
+        align-items: column;
+        flex-direction: column;
+        justify-content: center;
+        width: 320px;
+        border-radius: 15px;
+        border: none;
+
+        z-index: 2;
+    }
+
+    .auth-container {
+        display: none;
+
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background-color: rgb(244, 244, 244);
+        border-radius: 30px;
+        border-color: black;
+        padding: 20px;
+        gap: 10px;
+        justify-content: center;
+        flex-direction: column;
+        align-items: center;
+        width: 320px;
+
+        z-index: 2;
+
+        transition: 0.5s ease;
+    }
+
+    #error-message {
+        display: none;
+        color: rgb(255, 38, 38);
+        font-size: 90%;
+
+        z-index: 2;
+    }
+
+    #task-error-message {
+        margin-top: 15px;
+        display: none;
+        color: rgb(255, 38, 38);
+        font-size: 90%;
+
+        z-index: 2;
+    }
+
+    .task-inputs-container {
+        background-color: rgb(240, 240, 240);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        margin-bottom: 20px;
+        padding: 10px;
+        border-radius: 15px;
+        width: fit-content;
+
+        z-index: 2;
+    }
+
+    .checkbox-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: fit-content;
+        padding: 5px 10px;
+
+        z-index: 2;
+    }
+
+    .task-button {
+        background-color: rgb(243, 243, 243);
+        width: fit-content;
+        padding: 10px 20px;
+        border-radius: 15px;
+        color: rgb(0, 0, 0);
+        cursor: pointer;
+        transition: 0.5s ease;
+
+        z-index: 1;
+    }
+    .task-button:hover {
+        background-color: rgb(218, 218, 218);
+        transform: scale(1.05);
+    }
+
+    #complete {
+        width: 20px;
+        height: 20px;
+
+        z-index: 2;
+    }
+
+    #complete:checked {
+        accent-color: rgb(241, 241, 241);
+    }
+
+    .task-container {
+        display: none;
+
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        width: fit-content;
+        background-color: rgb(230, 230, 230);
+        padding: 20px;
+        border-radius: 30px;
+
+        z-index: 2;
+    }
+
+    #log-button {
+        background-color: rgb(240, 240, 240);
+        width: fit-content;
+        padding: 5px 10px;
+        border-radius: 10px;
+        color: rgb(0, 0, 0);
+        cursor: pointer;
+        transition: 0.5s ease;
+    }
+    #log-button:hover {
+        background-color: rgb(229, 229, 229);
+    }
+
+    #createButton {
+        left: 10px;
+        top: 10px;
+        width: 50px; 
+        height: 10px; 
+        padding: 10px;
+        border-radius: 10px;
+        background-color: rgb(240, 240, 240);
+        align-items: center;
+        justify-content: center;
+        display: flex;
+        font-size: 15px;            
+
+        transition: 0.5s ease;
+    }
+    #createButton:hover {
+        cursor: pointer;
+        background-color: rgb(229, 229, 229);
+    }
+
+    #usernameSpan {
+        display: none;
+        font-weight: 600;
+        font-family:'Courier New', Courier, monospace;
+        cursor: pointer;
+        transition: 0.5s ease;
+    }
+
+    .task-line {
+        width: 50%;
+        height: 10%;
+        border-radius: 15px;
+        background-color: rgb(240, 240, 240);
+        margin-top: -17px;
+        z-index: -1;
+    }
+
+    .task-bar {
+        display: flex;
+        width: 80%;
+        height: 100%;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .task {
+        background-color: rgb(240, 240, 240);
+        border-radius: 10px;
+        margin-top: 15px;
+        cursor: pointer;
+        transition: 0.5s ease;
+        width: 70%;
+        padding: 5px;
+        position: relative;
+
+        flex-direction: column;
+
+        justify-content: center;
+        align-items: center;
+        display: flex;
+    }
+    .task:hover {
+        background-color: rgb(225, 225, 225);
+    }
+
+    .task-title {
+        font-size: 20px;
+        font-weight: bold;
+    }
+
+    .task-description {
+        font-size: 15px;
+        height: fit-content;
+        width: fit-content;
+        padding: 5px;
+    }
+
+    .task-dueDate {
+        font-size: 12px;
+        color: rgb(86, 86, 86);
+    }
+
+    .task-completed {
+        font-size: 12px;
+        color: rgb(200, 50, 50);
+    }
+
+    .task-delete {
+        position: absolute;
+        width: 30px;
+        border-radius: 0 10px 0 5px;
+        top: 0px;
+        right: 0px;
+        cursor: pointer;
+        background-color: rgb(197, 197, 197);
+        transition: 0.5s ease;
+        display: flex;
+    }
+    .task-delete:hover {
+        background-color: rgb(255, 0, 0);
+    }
+
+    .task-delete img {
+        width: 100%;
+        height: 100%;
+
+        pointer-events: none;
+    }
+
+    .account-container {
+        display: none;
+        background-color: rgb(240, 240, 240);
+        width: 30%;
+        height: 10vh;
+        border-radius: 15px;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        position: fixed;
+        gap: 10px;
+
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+    }
+
+    .acc-username {
+        width: fit-content;
+        font-weight: 600;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 15px;
+    }
+
+    .acc-button {
+        width: fit-content;
+        cursor: pointer;
+        background-color: rgb(202, 202, 202);
+        padding: 4px 10px;
+        border-radius: 10px;
+        transition: 0.5s ease;
+    }
+    .acc-button:hover {
+        background-color: rgb(125, 125, 125);
+    }
+
+</style>
+
+
+</body>
+</html>
